@@ -6,7 +6,7 @@ layout: default
   <a class="topic" href="{{ '/categories/' | relative_url }}#group-{{ category | url_encode | replace: '+', '%20' }}">{{ category | escape }}</a>
   {% endfor %}
   <h1>{{ page.title | escape }}</h1>
-  <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d %H:%M' }}</time>
+  <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time>
   <details class="toc" open hidden><summary>목차</summary><nav aria-label="목차"><ol></ol></nav></details>
   <div class="prose entry-body">{{ content }}</div>
   <div class="labels">

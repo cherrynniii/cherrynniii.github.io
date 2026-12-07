@@ -12,17 +12,6 @@ layout: default
 <section id="group-{{ group[0] | escape }}">
   <h2>{{ group[0] | escape }}</h2>
   {% for post in group[1] %}{% include post-card.html post=post %}{% endfor %}
-  {% if page.collection_key == 'categories' %}
-    {% assign children = group[1] | group_by: 'subcategory' | sort: 'name' %}
-    {% for child in children %}
-      {% unless child.name == empty %}
-      <section id="sub-{{ group[0] | escape }}:{{ child.name | escape }}">
-        <h3>{{ group[0] | escape }} › {{ child.name | escape }}</h3>
-        {% for post in child.items %}{% include post-card.html post=post %}{% endfor %}
-      </section>
-      {% endunless %}
-    {% endfor %}
-  {% endif %}
 </section>
 {% else %}
 <p>아직 등록된 {{ page.title }}가 없어요.</p>

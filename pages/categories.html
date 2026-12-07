@@ -1,6 +1,31 @@
 ---
-layout: archive
+layout: default
 title: 카테고리
-collection_key: categories
 permalink: /categories/
 ---
+{% assign groups = site.categories | sort %}
+<div class="category-archive">
+  <div class="category-index">
+    <div class="heading"><h1>{{ page.title }}</h1><i aria-hidden="true"></i></div>
+    <div class="tags">
+      {% for group in groups %}
+      <a href="#group-{{ group[0] | url_encode | replace: '+', '%20' }}">{{ group[0] | escape }} ({{ group[1].size }})</a>
+      {% else %}
+      <p>등록된 카테고리가 없어요.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% for group in groups %}
+    {% capture parent_id %}group-{{ group[0] }}{% endcapture %}
+    {% assign parent_title = group[0] %}
+    {% assign parent_posts = group[1] %}
+    {% include category-list.html id=parent_id title=parent_title posts=parent_posts %}
+    {% assign children = group[1] | group_by: 'subcategory' %}
+    {% for child in children %}
+      {% unless child.name == empty %}
+        {% capture child_id %}sub-{{ group[0] }}:{{ child.name }}{% endcapture %}
+        {% include category-list.html id=child_id title=child.name posts=child.items %}
+      {% endunless %}
+    {% endfor %}
+  {% endfor %}
+</div>
