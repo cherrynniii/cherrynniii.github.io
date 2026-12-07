@@ -1,4 +1,5 @@
 import { Editor, Extension, Node, mergeAttributes } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import StarterKit from "@tiptap/starter-kit";
 import { TextStyle, Color } from "@tiptap/extension-text-style";
 import Highlight from "@tiptap/extension-highlight";
@@ -31,6 +32,78 @@ const Image = Node.create({
   group: "block",
   atom: true,
   draggable: true,
+  addNodeView() {
+    return ({ node, editor, getPos }) => {
+      let current = node;
+      let drag = null;
+      const dom = document.createElement("figure");
+      const frame = document.createElement("span");
+      frame.className = "image-frame";
+      const img = document.createElement("img");
+      const handle = document.createElement("button");
+      handle.type = "button";
+      handle.className = "image-resize";
+      handle.setAttribute("aria-label", "사진 크기 드래그 조절");
+      handle.title = "드래그하여 사진 크기 조절 (비율 유지)";
+      handle.contentEditable = "false";
+      const caption = document.createElement("figcaption");
+      frame.append(img, handle);
+      dom.append(frame, caption);
+      function render() {
+        dom.style.cssText = `text-align:${current.attrs.align};margin:1em 0`;
+        frame.style.width = current.attrs.width;
+        img.src = current.attrs.src;
+        img.alt = current.attrs.alt;
+        img.style.cssText = `width:100%;max-width:100%;height:auto`;
+        caption.textContent = current.attrs.caption;
+      }
+      handle.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const pos = getPos();
+        if (typeof pos !== "number") return;
+        editor.commands.setNodeSelection(pos);
+        editor.view.dispatch(closeHistory(editor.state.tr));
+        drag = { x: event.clientX, width: frame.getBoundingClientRect().width,
+          max: dom.clientWidth, id: event.pointerId };
+        handle.setPointerCapture(event.pointerId);
+      });
+      handle.addEventListener("pointermove", (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const factor = current.attrs.align === "center" ? 2 : current.attrs.align === "right" ? -1 : 1;
+        const width = Math.min(drag.max, Math.max(24, drag.width + (event.clientX - drag.x) * factor));
+        frame.style.width = `${Math.round(width)}px`;
+      });
+      function finish(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        const width = frame.style.width;
+        drag = null;
+        if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+        const pos = getPos();
+        if (event.type === "pointerup" && typeof pos === "number") {
+          editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, width }));
+        } else render();
+      }
+      handle.addEventListener("pointerup", finish);
+      handle.addEventListener("pointercancel", finish);
+      handle.addEventListener("lostpointercapture", finish);
+      render();
+      return {
+        dom,
+        update(next) {
+          if (next.type !== current.type) return false;
+          current = next;
+          if (!drag) render();
+          return true;
+        },
+        selectNode() { dom.classList.add("ProseMirror-selectednode"); },
+        deselectNode() { dom.classList.remove("ProseMirror-selectednode"); },
+        stopEvent: (event) => handle.contains(event.target),
+        ignoreMutation: () => true,
+      };
+    };
+  },
   addAttributes() {
     return {
       src: { default: "" },
@@ -296,13 +369,56 @@ for (const [label, cmd] of [
 ])
   button(label, () => editor.chain().focus()[cmd]().run());
 button("이미지 삽입", () => $("#file").click());
+const imageSize = document.createElement("fieldset");
+imageSize.className = "image-size";
+imageSize.innerHTML = `<legend>사진 크기</legend><label>너비 <input aria-label="사진 너비" placeholder="70% 또는 480px" size="14"></label><button type="button" data-width="custom">적용</button>${[25, 50, 75, 100].map((n) => `<button type="button" data-width="${n}%">${n}%</button>`).join("")}<span>사진을 먼저 클릭하세요</span>`;
+toolbar.append(imageSize);
+const imageWidth = imageSize.querySelector("input");
+function validImageWidth(value) {
+  return /^(\d+(\.\d+)?)(%|px)$/.test(value) &&
+    Number.parseFloat(value) > 0 &&
+    (!value.endsWith("%") || Number.parseFloat(value) <= 100);
+}
+function applyImageWidth(value) {
+  if (!editor.isActive("image")) return;
+  const width = value.trim();
+  if (!validImageWidth(width)) {
+    imageWidth.setCustomValidity("0보다 큰 px 또는 100 이하의 %를 입력하세요 (예: 480px, 70%)");
+    imageWidth.reportValidity();
+    return;
+  }
+  imageWidth.setCustomValidity("");
+  editor.view.dispatch(closeHistory(editor.state.tr));
+  editor.chain().focus().updateAttributes("image", { width }).run();
+}
+imageWidth.addEventListener("input", () => imageWidth.setCustomValidity(""));
+imageWidth.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    applyImageWidth(imageWidth.value);
+  }
+});
+for (const b of imageSize.querySelectorAll("button")) {
+  b.onmousedown = (event) => event.preventDefault();
+  b.onclick = () => applyImageWidth(b.dataset.width === "custom" ? imageWidth.value : b.dataset.width);
+}
+function syncImageSize() {
+  const active = editor.isActive("image");
+  imageSize.disabled = !active;
+  imageSize.querySelector("span").hidden = active;
+  imageWidth.value = active ? editor.getAttributes("image").width : "";
+  imageWidth.setCustomValidity("");
+}
+editor.on("selectionUpdate", syncImageSize);
+editor.on("update", syncImageSize);
+syncImageSize();
 button("이미지 설정", () => {
   if (!editor.isActive("image")) throw Error("이미지를 먼저 클릭하세요");
   const a = editor.getAttributes("image");
   const width = prompt("너비 (예: 70% 또는 480px)", a.width);
   if (width === null) return;
-  if (!/^(\d+(\.\d+)?)(%|px)$/.test(width))
-    throw Error("너비는 % 또는 px로 입력하세요");
+  if (!validImageWidth(width))
+    throw Error("너비는 0보다 큰 px 또는 100 이하의 %로 입력하세요");
   const align = prompt("정렬: left / center / right", a.align);
   if (align === null) return;
   if (!["left", "center", "right"].includes(align))

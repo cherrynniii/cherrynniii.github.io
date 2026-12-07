@@ -156,6 +156,20 @@ input[type="color"] {
   height: 28px;
   padding: 2px;
 }
+.image-size {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 8px 8px;
+  border: 1px solid #d9ded1;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.image-size input { width: 140px; padding: 4px; }
+.image-size:disabled { opacity: .6; }
+.image-size button:disabled { cursor: default; }
 #workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -185,6 +199,29 @@ input[type="color"] {
   max-width: 100%;
   height: auto;
 }
+.image-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  line-height: 0;
+}
+.image-frame img { display: block; }
+.image-resize {
+  display: none;
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid white;
+  border-radius: 3px;
+  background: #9c6b0c;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.ProseMirror-selectednode .image-resize { display: block; }
 .tiptap li > p {
   margin: 0;
 }

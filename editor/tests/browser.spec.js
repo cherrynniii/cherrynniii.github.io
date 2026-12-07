@@ -89,6 +89,63 @@ test("표 열 경계 드래그와 너비 저장", async ({ page }) => {
   expect(Math.abs(renderedWidth - Number(width))).toBeLessThanOrEqual(2);
 });
 
+test("사진 너비 버튼과 직접 입력, 실행 취소, 저장 후 복구", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.route("**/sample.png", (route) => route.fulfill({ contentType: "image/png", body: Buffer.from(png, "base64") }));
+  await page.goto(url);
+  await expect(page.locator("#status")).toContainText("준비 완료");
+  const width = page.getByLabel("사진 너비", { exact: true });
+  await expect(width).toBeDisabled();
+  await page.locator("#title").fill("사진 크기 테스트");
+  await page.locator("#visibility").selectOption("private");
+  await page.locator("#mode").click();
+  await page.locator("#markdown").fill('<figure><img src="/sample.png" alt="사진"><figcaption>캡션</figcaption></figure>\n\n본문');
+  await page.locator("#mode").click();
+  const img = page.locator(".tiptap img");
+  await img.click();
+  await expect(width).toHaveValue("100%");
+  const before = await img.boundingBox();
+  const handle = page.getByRole("button", { name: "사진 크기 드래그 조절", exact: true });
+  await handle.scrollIntoViewIfNeeded();
+  const grip = await handle.boundingBox();
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + grip.width / 2 - 80, grip.y + grip.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const after = await img.boundingBox();
+  expect(after.width).toBeLessThan(before.width - 100);
+  expect(Math.abs(after.width / after.height - before.width / before.height)).toBeLessThan(0.02);
+  await page.getByRole("button", { name: "실행 취소", exact: true }).click();
+  await img.click();
+  await expect(width).toHaveValue("100%");
+  await page.getByRole("button", { name: "50%", exact: true }).click();
+  await expect(page.locator(".image-frame")).toHaveAttribute("style", /width: 50%/);
+  await page.getByRole("button", { name: "실행 취소", exact: true }).click();
+  await img.click();
+  await expect(width).toHaveValue("100%");
+  await width.fill("0px");
+  await width.press("Enter");
+  await expect(page.locator(".image-frame")).toHaveAttribute("style", /width: 100%/);
+  expect(await width.evaluate((el) => el.validity.valid)).toBe(false);
+  await width.fill("320px");
+  await page.locator(".image-size").getByRole("button", { name: "적용", exact: true }).click();
+  await expect(page.locator(".image-frame")).toHaveAttribute("style", /width: 320px/);
+  await page.locator("#mode").click();
+  await expect(page.locator("#markdown")).toHaveValue(/width: 320px/);
+  await page.locator("#mode").click();
+  await expect(page.locator(".image-frame")).toHaveAttribute("style", /width: 320px/);
+  await page.locator("#save").click();
+  await expect(page.locator("#status")).toContainText("비공개 원고 저장 완료");
+  await page.reload();
+  await page.getByRole("button", { name: "[임시/비공개] 사진 크기 테스트", exact: true }).click();
+  await page.locator("#mode").click();
+  await expect(page.locator(".image-frame")).toHaveAttribute("style", /width: 320px/);
+  await page.locator("#layout").selectOption("split");
+  await expect(page.frameLocator("#preview").locator("img")).toHaveAttribute("style", /width: 320px/);
+  await page.locator(".tiptap p").last().click();
+  await expect(width).toBeDisabled();
+});
+
 test.afterAll(async () => {
   await new Promise((r) => server.close(r));
   await fs.rm(root, { recursive: true, force: true });
@@ -190,7 +247,7 @@ test("브라우저: 글 수정, WYSIWYG, 실제 Ctrl+V, 업로드/드롭, Markdo
   await page.locator("#save").click();
   await expect(page.locator("#status")).toContainText("Markdown 저장 완료");
   expect(
-    (await fs.readdir(path.join(root, "assets/images/posts"))).length,
+    (await fs.readdir(path.join(root, "assets/images/posts"))).filter((name) => name.endsWith(".png")).length,
   ).toBe(3);
   await fs.mkdir(path.join(project, "editor/.local"), { recursive: true });
   await page.screenshot({
