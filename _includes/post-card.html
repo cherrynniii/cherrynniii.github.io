@@ -1,0 +1,14 @@
+{% assign post = include.post %}
+<article class="post">
+  <a href="{{ post.url | relative_url }}">
+    <div class="snippet">
+      <div class="meta">
+        {% if post.categories != empty %}<span>{{ post.categories | join: ' · ' | escape }}</span>{% endif %}
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+      </div>
+      <h2>{{ post.title | escape }}</h2>
+      <p>{{ post.description | default: post.excerpt | strip_html | strip | truncate: 160 | escape }}</p>
+    </div>
+    {% if post.thumbnail %}<div class="tile" aria-hidden="true"><img loading="lazy" alt="" src="{{ post.thumbnail | relative_url | escape }}"></div>{% endif %}
+  </a>
+</article>

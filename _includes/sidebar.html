@@ -1,0 +1,26 @@
+<aside>
+  <section class="identity">
+    <div class="land" aria-hidden="true"><i></i><b></b></div>
+    <div class="bio">
+      {% if site.avatar and site.avatar != empty %}
+        <img class="portrait" src="{{ site.avatar | relative_url | escape }}" alt="">
+      {% else %}
+        <span class="portrait" aria-hidden="true"></span>
+      {% endif %}
+      <h2>{{ site.author | escape }}</h2><p>{{ site.description | escape }}</p>
+    </div>
+    <dl><div><dt>전체 글</dt><dd>{{ site.posts.size }}</dd></div><div><dt>카테고리</dt><dd>{{ site.categories.size }}</dd></div></dl>
+  </section>
+  <details class="categories" open>
+    <summary><i class="folder" aria-hidden="true"></i>카테고리</summary>
+    <ul class="tt_category">
+      <li><a class="link_tit" href="{{ '/' | relative_url }}">전체 글 <span class="c_cnt">({{ site.posts.size }})</span></a>
+        <ul>{% assign categories = site.categories | sort %}
+          {% for category in categories %}
+          <li><a href="{{ '/categories/' | relative_url }}#group-{{ category[0] | url_encode | replace: '+', '%20' }}">{{ category[0] | escape }} <span class="c_cnt">({{ category[1].size }})</span></a></li>
+          {% endfor %}
+        </ul>
+      </li>
+    </ul>
+  </details>
+</aside>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/butterfolder.css' | relative_url }}">
+  <script defer src="{{ '/assets/js/navigation.js' | relative_url }}"></script>
+</head>
+<body id="{{ page.body_id | default: 'tt-body-index' }}">
+  <a class="skip" href="#content">본문으로 이동</a>
+  <header><div class="bar">
+    <a class="brand" href="{{ '/' | relative_url }}"><i class="folder" aria-hidden="true"></i>{{ site.title | escape }}</a>
+    <nav aria-label="주 메뉴">
+      <a href="{{ '/tags/' | relative_url }}">태그</a>
+      <a href="{{ '/guestbook/' | relative_url }}">방명록</a>
+    </nav>
+  </div></header>
+  <div class="layout">
+    {% include sidebar.html %}
+    <main id="content">{{ content }}</main>
+  </div>
+  <footer><a href="{{ '/' | relative_url }}">{{ site.title | escape }}</a><a href="{{ '/feed.xml' | relative_url }}">RSS 피드</a></footer>
+  {% if page.layout == 'post' %}
+  <button class="open-sidebar" type="button" aria-haspopup="dialog" aria-controls="sidebar-drawer" aria-expanded="false" hidden>☰ 메뉴</button>
+  <dialog id="sidebar-drawer" aria-labelledby="sidebar-title">
+    <div class="drawer-head"><h2 id="sidebar-title">블로그 메뉴</h2><form method="dialog"><button aria-label="블로그 메뉴 닫기" autofocus>닫기 ×</button></form></div>
+  </dialog>
+  <nav class="side-toc" aria-label="글 목차" tabindex="0" hidden><h2>목차</h2><ol></ol></nav>
+  {% endif %}
+</body>
+</html>

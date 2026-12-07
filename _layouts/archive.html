@@ -1,0 +1,18 @@
+---
+layout: default
+---
+<div class="heading"><h1>{{ page.title }}</h1><i aria-hidden="true"></i></div>
+{% assign groups = site[page.collection_key] | sort %}
+{% if page.collection_key == 'tags' %}
+<div class="tags">
+  {% for group in groups %}<a href="#group-{{ group[0] | url_encode | replace: '+', '%20' }}"># {{ group[0] | escape }}</a>{% endfor %}
+</div>
+{% endif %}
+{% for group in groups %}
+<section id="group-{{ group[0] | escape }}">
+  <h2>{{ group[0] | escape }}</h2>
+  {% for post in group[1] %}{% include post-card.html post=post %}{% endfor %}
+</section>
+{% else %}
+<p>아직 등록된 {{ page.title }}가 없어요.</p>
+{% endfor %}
