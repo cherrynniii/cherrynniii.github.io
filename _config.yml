@@ -1,8 +1,7 @@
-title: ButterFolder
+title: cherrynniii.github.io
 author: 채린
-description: 개발하며 배운 것을 기록합니다.
-# 사진을 넣으려면 /assets/images/profile.jpg처럼 경로를 지정하세요.
-avatar: ""
+description: 기록하기!
+avatar: "/assets/images/profile/profile1.jpg"
 lang: ko
 timezone: Asia/Seoul
 baseurl: ""
