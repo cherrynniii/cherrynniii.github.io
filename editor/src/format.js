@@ -4,6 +4,16 @@ import MarkdownIt from "markdown-it";
 export const md = new MarkdownIt({ html: true, breaks: false, linkify: true });
 const td = new Turndown({ headingStyle: "atx", codeBlockStyle: "fenced" });
 td.use(gfm);
+// Tiptap wraps each list item's text in a paragraph. Keep simple lists tight.
+td.addRule("listParagraph", {
+  filter: (node) => node.nodeName === "P" && node.parentNode.nodeName === "LI" &&
+    Array.from(node.parentNode.children).filter(child => child.nodeName === "P").length === 1,
+  replacement: (content) => content,
+});
+td.addRule("lineBreak", {
+  filter: "br",
+  replacement: () => "<br>\n",
+});
 td.addRule("format", {
   filter: (n) =>
     ["SPAN", "MARK", "U", "FIGURE"].includes(n.nodeName) ||

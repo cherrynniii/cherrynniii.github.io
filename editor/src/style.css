@@ -185,6 +185,12 @@ input[type="color"] {
   max-width: 100%;
   height: auto;
 }
+.tiptap li > p {
+  margin: 0;
+}
+.tiptap li > ul, .tiptap li > ol {
+  margin-block: 0;
+}
 .tiptap .ProseMirror-selectednode {
   outline: 2px solid #9c6b0c;
 }

@@ -218,3 +218,29 @@ test("서식 왕복 보존, 이미지 설정, 표 편집, 비공개 자동 저�
       await fs.readFile(path.join(root, "_posts", file), "utf8"),
     ).not.toContain("title: 서식과 복구");
 });
+
+test('줄바꿈과 목록 간격', async ({page}) => {
+  await page.goto(url);
+  await expect(page.locator('#status')).toContainText('준비 완료');
+  const content=page.locator('.tiptap');
+  await content.click();
+  await page.keyboard.type('first');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('second');
+  await expect(content.locator('p')).toHaveCount(1);
+  await expect(content.locator('br')).toHaveCount(1);
+  await page.keyboard.press('Control+Enter');
+  await page.keyboard.type('third');
+  await expect(content.locator('p')).toHaveCount(2);
+  await page.getByRole('button',{name:'글머리 목록',exact:true}).click();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('fourth');
+  await expect(content.locator('li')).toHaveCount(2);
+  await expect(content.locator('li p').first()).toHaveCSS('margin-top','0px');
+  await page.locator('#mode').click();
+  const markdown=await page.locator('#markdown').inputValue();
+  expect(markdown).toContain('first<br>\nsecond');
+  expect(markdown).toMatch(/third\n\*\s+fourth/);
+  await page.locator('#layout').selectOption('split');
+  await expect(page.frameLocator('#preview').locator('li p')).toHaveCount(0);
+});
