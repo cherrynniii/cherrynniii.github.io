@@ -17,6 +17,10 @@
 <strong>강조할 내용</strong>
 *기울여 쓸 내용*
 `EXPLAIN ANALYZE`로 실행 계획을 확인했다.
+<mark style="background-color: #FFF2CC;">배경 색</mark>
+<span style="color: #006DD7;">파란색 글자</span>
+<span style="color: #EE2323;">빨간색 글자</span>
+<span style="color: #F89009;">주황색 글자</span>
 ```
 
 ## 목록과 하위 항목
@@ -35,7 +39,7 @@
 ```markdown
 [내 깃허브](https://github.com/cherrynniii)
 
-![그림 설명](/assets/images/파일명.png)
+![그림 설명](/assets/images/posts/파일명.png)
 ```
 
 이미지는 `assets/images/`에 넣고 실제 파일명으로 바꾸세요. 하위 폴더에 넣었다면 경로에도 폴더 이름을 포함하세요.

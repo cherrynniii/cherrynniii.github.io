@@ -3,3 +3,11 @@ _site/
 .sass-cache/
 .bundle/
 vendor/
+editor/node_modules/
+editor/dist/
+editor/.local/
+assets/images/posts/editor-*
+editor/.env
+editor/.env.*
+editor/*.log
+_posts/*.md.*.tmp
