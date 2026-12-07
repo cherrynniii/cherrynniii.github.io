@@ -1,9 +1,9 @@
-import { Editor, Node, Extension, mergeAttributes } from "@tiptap/core";
+import { Editor, Node, mergeAttributes } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { TextStyle, Color } from "@tiptap/extension-text-style";
 import Highlight from "@tiptap/extension-highlight";
 import { TableKit } from "@tiptap/extension-table";
-import { md, toMarkdown, localImages, portableImages } from "./format.js";
+import { md, toMarkdown, toEditorHTML, localImages, portableImages } from "./format.js";
 import "./style.css";
 const $ = (s) => document.querySelector(s),
   esc = (s) =>
@@ -120,23 +120,7 @@ function changed() {
 const editor = new Editor({
   element: $("#visual"),
   extensions: [
-    StarterKit.configure({ link: { openOnClick: false } }),
-    Extension.create({
-      name: "plainLineBreak",
-      priority: 1100,
-      addKeyboardShortcuts() {
-        return {
-          Enter: () => {
-            if (!this.editor.isActive("paragraph") || this.editor.isActive("listItem") || this.editor.isActive("codeBlock")) return false;
-            return this.editor.commands.setHardBreak();
-          },
-          "Mod-Enter": () => {
-            if (!this.editor.isActive("paragraph") || this.editor.isActive("listItem")) return false;
-            return this.editor.commands.splitBlock();
-          },
-        };
-      },
-    }),
+    StarterKit.configure({ link: { openOnClick: false }, trailingNode: false }),
     TextStyle,
     Color,
     Highlight.configure({ multicolor: true }),
@@ -480,7 +464,7 @@ $("#mode").onclick = () => {
     run(async () => {
       await api("draft", collect());
       editor.commands.setContent(
-        md.render(localImages($("#markdown").value, session.config.baseurl)),
+        toEditorHTML(localImages($("#markdown").value, session.config.baseurl)),
       );
       setMode("visual");
       changed();

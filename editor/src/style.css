@@ -298,3 +298,5 @@ iframe {
     top: 70px;
   }
 }
+
+.tiptap p { margin: 0; }

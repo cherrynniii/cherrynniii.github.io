@@ -219,7 +219,8 @@ test("서식 왕복 보존, 이미지 설정, 표 편집, 비공개 자동 저�
     ).not.toContain("title: 서식과 복구");
 });
 
-test('줄바꿈과 목록 간격', async ({page}) => {
+test('일반 Enter와 현재 줄 제목 적용', async ({page}) => {
+  page.on('dialog', d => d.accept());
   await page.goto(url);
   await expect(page.locator('#status')).toContainText('준비 완료');
   const content=page.locator('.tiptap');
@@ -227,20 +228,25 @@ test('줄바꿈과 목록 간격', async ({page}) => {
   await page.keyboard.type('first');
   await page.keyboard.press('Enter');
   await page.keyboard.type('second');
-  await expect(content.locator('p')).toHaveCount(1);
-  await expect(content.locator('br')).toHaveCount(1);
-  await page.keyboard.press('Control+Enter');
-  await page.keyboard.type('third');
   await expect(content.locator('p')).toHaveCount(2);
-  await page.getByRole('button',{name:'글머리 목록',exact:true}).click();
+  await expect(content.locator('p').first()).toHaveCSS('margin-bottom','0px');
+  await page.getByLabel('제목 크기').selectOption('2');
+  await expect(content.locator('h2')).toHaveText('second');
+  await expect(content.locator('p')).toHaveText('first');
+  await content.locator('h2').click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('third');
+  await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.type('fourth');
-  await expect(content.locator('li')).toHaveCount(2);
-  await expect(content.locator('li p').first()).toHaveCSS('margin-top','0px');
   await page.locator('#mode').click();
   const markdown=await page.locator('#markdown').inputValue();
-  expect(markdown).toContain('first<br>\nsecond');
-  expect(markdown).toMatch(/third\n\*\s+fourth/);
-  await page.locator('#layout').selectOption('split');
-  await expect(page.frameLocator('#preview').locator('li p')).toHaveCount(0);
+  expect(markdown).toContain('## second');
+  expect(markdown).not.toContain('## <br>');
+  expect(markdown).not.toContain('<p');
+  expect(markdown).toContain('third<br>\n<br>\nfourth');
+  await page.locator('#mode').click();
+  await expect(content.locator('h2')).toHaveText('second');
+  await expect(content.locator('p')).toHaveCount(4);
 });
