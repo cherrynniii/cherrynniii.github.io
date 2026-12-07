@@ -10,8 +10,31 @@ title: 전체 글
 {% endfor %}
 {% if paginator.total_pages > 1 %}
 <nav class="paging" aria-label="페이지 이동">
-  {% if paginator.previous_page %}<a href="{{ paginator.previous_page_path | relative_url }}">이전</a>{% endif %}
-  <span>{{ paginator.page }} / {{ paginator.total_pages }}</span>
-  {% if paginator.next_page %}<a href="{{ paginator.next_page_path | relative_url }}">다음</a>{% endif %}
+  {% if paginator.previous_page %}<a href="{{ paginator.previous_page_path | relative_url }}" aria-label="이전 페이지" rel="prev">‹</a>{% endif %}
+  {% assign window_start = paginator.page | minus: 1 %}
+  {% assign window_end = paginator.page | plus: 1 %}
+  {% assign end_threshold = paginator.total_pages | minus: 2 %}
+  {% if paginator.page <= 3 %}{% assign window_start = 1 %}{% assign window_end = 4 %}{% endif %}
+  {% if paginator.page >= end_threshold %}{% assign window_start = paginator.total_pages | minus: 3 %}{% assign window_end = paginator.total_pages %}{% endif %}
+  {% assign gap = false %}
+  {% for number in (1..paginator.total_pages) %}
+    {% assign show_number = false %}
+    {% if number >= window_start and number <= window_end %}{% assign show_number = true %}{% endif %}
+    {% if number == 1 or number == paginator.total_pages or paginator.total_pages <= 7 %}{% assign show_number = true %}{% endif %}
+    {% if show_number %}
+      {% assign gap = false %}
+      {% if number == paginator.page %}
+        <span class="selected" aria-current="page" aria-label="현재 페이지, {{ number }}페이지">{{ number }}</span>
+      {% else %}
+        {% assign page_path = site.paginate_path | replace: ':num', number %}
+        {% if number == 1 %}{% assign page_path = '/' %}{% endif %}
+        <a href="{{ page_path | relative_url }}" aria-label="{{ number }}페이지">{{ number }}</a>
+      {% endif %}
+    {% elsif gap == false %}
+      <span class="paging-gap" aria-hidden="true">···</span>
+      {% assign gap = true %}
+    {% endif %}
+  {% endfor %}
+  {% if paginator.next_page %}<a href="{{ paginator.next_page_path | relative_url }}" aria-label="다음 페이지" rel="next">›</a>{% endif %}
 </nav>
 {% endif %}

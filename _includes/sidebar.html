@@ -9,7 +9,12 @@
       {% endif %}
       <h2>{{ site.author | escape }}</h2><p>{{ site.description | escape }}</p>
     </div>
-    <dl><div><dt>전체 글</dt><dd>{{ site.posts.size }}</dd></div><div><dt>카테고리</dt><dd>{{ site.categories.size }}</dd></div></dl>
+    {% assign category_count = site.categories.size %}
+    {% for category in site.categories %}
+      {% assign subcategories = category[1] | group_by: 'subcategory' | where_exp: 'child', "child.name != empty" %}
+      {% assign category_count = category_count | plus: subcategories.size %}
+    {% endfor %}
+    <dl><div><dt>전체 글</dt><dd>{{ site.posts.size }}</dd></div><div><dt>카테고리</dt><dd>{{ category_count }}</dd></div></dl>
   </section>
   <details class="categories" open>
     <summary><i class="folder" aria-hidden="true"></i>카테고리</summary>
