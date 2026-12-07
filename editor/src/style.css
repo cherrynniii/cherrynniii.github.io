@@ -195,17 +195,49 @@ input[type="color"] {
   outline: 2px solid #9c6b0c;
 }
 .tiptap table {
+  table-layout: fixed;
   border-collapse: collapse;
   width: 100%;
+  margin: 1em 0;
+  line-height: 1.55;
 }
 .tiptap td,
 .tiptap th {
+  position: relative;
   border: 1px solid #c5cdbb;
-  padding: 8px;
+  padding: 8px 12px;
   min-width: 60px;
+  text-align: left;
+  vertical-align: middle;
+}
+.tiptap th {
+  background: #eef1eb;
+  font-weight: 600;
+}
+.tiptap :is(th, td) > p {
+  margin: 0;
+}
+.tiptap :is(th, td) > p + p {
+  margin-top: .4em;
 }
 .tiptap .selectedCell {
-  background: #fff2cc;
+  outline: 2px solid #9c6b0c;
+  outline-offset: -2px;
+}
+.tiptap .tableWrapper {
+  overflow-x: auto;
+}
+.tiptap .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  width: 4px;
+  background: #9c6b0c;
+  pointer-events: none;
+}
+.tiptap.resize-cursor, .tiptap.resize-cursor * {
+  cursor: col-resize;
 }
 .tiptap pre {
   background: #f0f5e9;

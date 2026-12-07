@@ -1,4 +1,4 @@
-import { Editor, Node, mergeAttributes } from "@tiptap/core";
+import { Editor, Extension, Node, mergeAttributes } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { TextStyle, Color } from "@tiptap/extension-text-style";
 import Highlight from "@tiptap/extension-highlight";
@@ -124,7 +124,24 @@ const editor = new Editor({
     TextStyle,
     Color,
     Highlight.configure({ multicolor: true }),
-    TableKit,
+    TableKit.configure({ table: { resizable: true, cellMinWidth: 60 } }),
+    Extension.create({
+      name: "cellBackground",
+      addGlobalAttributes() {
+        return [{
+          types: ["tableCell", "tableHeader"],
+          attributes: {
+            backgroundColor: {
+              default: null,
+              parseHTML: (element) => element.style.backgroundColor || null,
+              renderHTML: (attributes) => attributes.backgroundColor
+                ? { style: `background-color: ${attributes.backgroundColor}` }
+                : {},
+            },
+          },
+        }];
+      },
+    }),
     Image,
   ],
   content: "",
@@ -199,6 +216,7 @@ for (const color of ["#006DD7", "#EE2323", "#F89009"])
   button("● " + color, () => editor.chain().focus().setColor(color).run());
 for (const [label, fn, initial] of [
   ["글자색", (c) => editor.chain().focus().setColor(c).run(), "#006dd7"],
+  ["셀 배경", (c) => editor.chain().focus().setCellAttribute("backgroundColor", c).run(), "#eeeeee"],
   [
     "형광펜",
     (c) => editor.chain().focus().setHighlight({ color: c }).run(),
@@ -217,6 +235,7 @@ for (const [label, fn, initial] of [
   button(label + " 적용", () => fn(input.value));
 }
 button("형광펜 지우기", () => editor.chain().focus().unsetHighlight().run());
+button("셀 배경 지우기", () => editor.chain().focus().setCellAttribute("backgroundColor", null).run());
 button("색상 해제", () =>
   editor.chain().focus().unsetColor().unsetHighlight().run(),
 );

@@ -34,6 +34,61 @@ test.beforeAll(async () => {
   await new Promise((r) => server.on("listening", r));
   url = `http://127.0.0.1:${server.address().port}`;
 });
+test("표 셀 배경색과 간격은 모드 전환 및 미리보기에서도 유지된다", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.goto(url);
+  await expect(page.locator("#status")).toContainText("준비 완료");
+  await page.locator("#new").click();
+  await page.locator(".tiptap").click();
+  await page.getByRole("button", { name: "표 삽입", exact: true }).click();
+  const cell = page.locator(".tiptap th").first();
+  await cell.click();
+  await page.keyboard.type("제목");
+  await page.getByLabel("셀 배경 색 선택", { exact: true }).fill("#008000");
+  await page.getByRole("button", { name: "셀 배경 적용", exact: true }).click();
+  await expect(cell).toHaveCSS("background-color", "rgb(0, 128, 0)");
+  await expect(cell.locator("p")).toHaveCSS("margin-top", "0px");
+  await page.locator("#mode").click();
+  await expect(page.locator("#markdown")).toHaveValue(/background-color: rgb\(0, 128, 0\)/);
+  await page.locator("#mode").click();
+  await expect(cell).toHaveCSS("background-color", "rgb(0, 128, 0)");
+  await page.locator("#layout").selectOption("split");
+  const previewCell = page.frameLocator("#preview").locator("th").first();
+  await expect(previewCell).toHaveCSS("background-color", "rgb(0, 128, 0)");
+  await expect(previewCell).toHaveCSS("border-top-width", "1px");
+  await expect(previewCell.locator("p")).toHaveCSS("margin-top", "0px");
+  await cell.click();
+  await page.getByRole("button", { name: "셀 배경 지우기", exact: true }).click();
+  await expect(cell).toHaveCSS("background-color", "rgb(238, 241, 235)");
+});
+
+test("표 열 경계 드래그와 너비 저장", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.goto(url);
+  await expect(page.locator("#status")).toContainText("준비 완료");
+  await page.locator("#new").click();
+  await page.locator(".tiptap").click();
+  await page.getByRole("button", { name: "표 삽입", exact: true }).click();
+  const cell = page.locator(".tiptap th").first();
+  const box = await cell.boundingBox();
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2);
+  await expect(page.locator(".column-resize-handle").first()).toBeVisible();
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width + 70, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  const width = await cell.getAttribute("colwidth");
+  expect(Number(width)).toBeGreaterThan(box.width + 40);
+  await page.locator("#mode").click();
+  await expect(page.locator("#markdown")).toHaveValue(new RegExp(`colwidth="${width}"`));
+  await page.locator("#mode").click();
+  await expect(cell).toHaveAttribute("colwidth", width);
+  await page.locator("#layout").selectOption("split");
+  const previewCol = page.frameLocator("#preview").locator("col").first();
+  await expect(previewCol).toHaveAttribute("style", `width: ${width}px;`);
+  const renderedWidth = await previewCol.evaluate((el) => parseFloat(getComputedStyle(el).width));
+  expect(Math.abs(renderedWidth - Number(width))).toBeLessThanOrEqual(2);
+});
+
 test.afterAll(async () => {
   await new Promise((r) => server.close(r));
   await fs.rm(root, { recursive: true, force: true });

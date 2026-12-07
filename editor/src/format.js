@@ -9,6 +9,11 @@ const td = new Turndown({
     : (node.isBlock ? "\n\n" : ""),
 });
 td.use(gfm);
+// Keep cell colors, merged cells and paragraph structure when saving tables.
+td.addRule("tableHTML", {
+  filter: "table",
+  replacement: (_content, node) => "\n\n" + node.outerHTML + "\n\n",
+});
 // Tiptap wraps each list item's text in a paragraph. Keep simple lists tight.
 td.addRule("listParagraph", {
   filter: (node) => node.nodeName === "P" && node.parentNode.nodeName === "LI" &&
