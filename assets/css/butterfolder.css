@@ -87,7 +87,7 @@ body.sidebar-open{overflow:hidden}
 .reading > .labels{display:block;font-size:0}
 .reading > .labels a{display:inline-block;margin-right:12px;font-size:16px}
 .reading > .labels a:last-child{margin-right:0}
-.reading > .labels a::before{content:"#"}
+
 
 .category-results:not(:target),
 .category-archive:has(> .category-results:target) > .category-index {
