@@ -14,6 +14,7 @@
 
 ```markdown
 **강조할 내용**
+<strong>강조할 내용</strong>
 *기울여 쓸 내용*
 `EXPLAIN ANALYZE`로 실행 계획을 확인했다.
 ```
