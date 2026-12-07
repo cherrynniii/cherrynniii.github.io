@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
-  <link rel="stylesheet" href="{{ '/assets/css/butterfolder.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/butterfolder.css' | relative_url }}?v={{ site.github.build_revision | default: site.time }}">
   <script defer src="{{ '/assets/js/navigation.js' | relative_url }}"></script>
 </head>
 <body id="{{ page.body_id | default: 'tt-body-index' }}">

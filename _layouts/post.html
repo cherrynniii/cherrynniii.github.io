@@ -9,7 +9,7 @@ layout: default
   <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time>
   <details class="toc" open hidden><summary>목차</summary><nav aria-label="목차"><ol></ol></nav></details>
   <div class="prose entry-body">{{ content }}</div>
-  <div class="labels">
+  <div class="post-tags">
     {% for tag in page.tags %}<a href="{{ '/tags/' | relative_url }}#group-{{ tag | url_encode | replace: '+', '%20' }}"># {{ tag | escape }}</a>{% endfor %}
   </div>
 </article>
