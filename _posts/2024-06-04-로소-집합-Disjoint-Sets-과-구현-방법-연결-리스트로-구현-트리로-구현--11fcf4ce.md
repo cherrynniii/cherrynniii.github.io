@@ -23,11 +23,11 @@ A, B, C, D가 서로소 집합일 때<br>
 `{A, B, C, D}`는 <span style="color: rgb(0, 109, 215);"><strong>서로소 집합의 모음(collection of disjoint sets)</strong></span>이다.<br>
  <br>
 예를 들어 `A = {1, 2}`, `B = {3, 4}`, `C = {5, 6}`, `D = {7, 8, 9}` 일 때,<br>
-`{A, B, C, D} = {{1, 2}, {3, 4}, {5, 6}, {7, 8, 9}}` 이다.<br>
+{% raw %}`{A, B, C, D} = {{1, 2}, {3, 4}, {5, 6}, {7, 8, 9}}` 이다.<br>{% endraw %}
  <br>
 그리고 이러한 서로소 집합의 모음에서, 각각의 서로소 집합을 대표하는 <span style="color: rgb(0, 109, 215);"><strong>대표 멤버(representative member)</strong></span>가 존재한다.<br>
-예를 들어, 위의 상황 `{A, B, C, D} = {{1, 2}, {3, 4}, {5, 6}, {7, 8, 9}}`에서<br>
-{A, B, C, D} = {{<span style="color: rgb(238, 35, 35);"><strong>1</strong></span>, 2}, {3, <span style="color: rgb(238, 35, 35);"><strong>4</strong></span>}, {<span style="color: rgb(238, 35, 35);"><strong>5</strong></span>, 6}, {7, 8, <span style="color: rgb(238, 35, 35);"><strong>9</strong></span>}} 이런 식으로 각 집합에 대한 대표 멤버를 설정할 수 있다.<br>
+{% raw %}예를 들어, 위의 상황 `{A, B, C, D} = {{1, 2}, {3, 4}, {5, 6}, {7, 8, 9}}`에서<br>{% endraw %}
+{% raw %}{A, B, C, D} = {{<span style="color: rgb(238, 35, 35);"><strong>1</strong></span>, 2}, {3, <span style="color: rgb(238, 35, 35);"><strong>4</strong></span>}, {<span style="color: rgb(238, 35, 35);"><strong>5</strong></span>, 6}, {7, 8, <span style="color: rgb(238, 35, 35);"><strong>9</strong></span>}} 이런 식으로 각 집합에 대한 대표 멤버를 설정할 수 있다.<br>{% endraw %}
  
 
 ### **서로소 집합의 응용**
