@@ -1,0 +1,21 @@
+title: ButterFolder
+author: 채린
+description: 개발하며 배운 것을 기록합니다.
+# 사진을 넣으려면 /assets/images/profile.jpg처럼 경로를 지정하세요.
+avatar: ""
+lang: ko
+timezone: Asia/Seoul
+baseurl: ""
+permalink: /posts/:slug/
+paginate: 10
+paginate_path: /page/:num/
+plugins:
+  - jekyll-paginate
+  - jekyll-feed
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+exclude: [README.md, LICENSE, Gemfile, Gemfile.lock, vendor]
