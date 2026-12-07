@@ -1,5 +1,5 @@
 ---
-title: 로소 집합(Disjoint Sets)과 구현 방법(연결 리스트로 구현, 트리로 구현)
+title: 서로소 집합(Disjoint Sets)과 구현 방법(연결 리스트로 구현, 트리로 구현)
 date: 2024-06-04 20:15:48 +0900
 categories:
   - CS
