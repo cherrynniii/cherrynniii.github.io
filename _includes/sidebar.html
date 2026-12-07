@@ -14,13 +14,21 @@
   <details class="categories" open>
     <summary><i class="folder" aria-hidden="true"></i>카테고리</summary>
     <ul class="tt_category">
-      <li><a class="link_tit" href="{{ '/' | relative_url }}">전체 글 <span class="c_cnt">({{ site.posts.size }})</span></a>
-        <ul>{% assign categories = site.categories | sort %}
-          {% for category in categories %}
-          <li><a href="{{ '/categories/' | relative_url }}#group-{{ category[0] | url_encode | replace: '+', '%20' }}">{{ category[0] | escape }} <span class="c_cnt">({{ category[1].size }})</span></a></li>
-          {% endfor %}
-        </ul>
+      {% assign categories = site.categories | sort %}
+      {% for category in categories %}
+      <li>
+        {% assign parent = category[0] | url_encode | replace: '+', '%20' %}
+        <a href="{{ '/categories/' | relative_url }}#group-{{ parent }}">{{ category[0] | escape }} <span class="c_cnt">({{ category[1].size }})</span></a>
+        {% assign children = category[1] | group_by: 'subcategory' | where_exp: 'child', "child.name != empty" | sort: 'name' %}
+        {% if children.size > 0 %}
+          <ul class="sub_category_list">
+            {% for child in children %}
+            <li><a href="{{ '/categories/' | relative_url }}#sub-{{ parent }}:{{ child.name | url_encode | replace: '+', '%20' }}">{{ child.name | escape }} <span class="c_cnt">({{ child.items.size }})</span></a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
       </li>
+      {% endfor %}
     </ul>
   </details>
 </aside>
