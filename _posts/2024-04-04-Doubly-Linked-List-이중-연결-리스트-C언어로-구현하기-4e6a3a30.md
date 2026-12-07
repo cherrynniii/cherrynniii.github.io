@@ -8,14 +8,15 @@ tags:
   - 자료구조
   - 연결리스트
 ---
-<figure style="text-align: center; margin: 1em 0px;"><img src="https://blog.kakaocdn.net/dna/tXqCH/btsGgCjc6Vt/AAAAAAAAAAAAAAAAAAAAALAJ_Jzh4UJLRPqSf5o93PV51bFMM-_lKUce_aZXB9az/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&amp;expires=1798729199&amp;allow_ip=&amp;allow_referer=&amp;signature=IaA%2BQLeEWQfI8OKE9JgDzsn6KT4%3D" alt="" style="width: 100%; max-width: 100%; height: auto;"><figcaption></figcaption></figure>
-
 > 포인터가 양방향으로 두개인 연결 리스트이다.
 
 *   앞 뒤로 이동할 수 있어서 좀 더 효율적
 *   삽입, 삭제가 좀 더 쉽다
 *   포인터 할당을 위한 extra memory가 발생
 
+<figure style="text-align: center; margin: 1em 0px;"><img src="/assets/images/posts/editor-11d8c562-e0a2-4987-bc04-ba576ee818e7.png" alt="image.png" style="width: 100%; max-width: 100%; height: auto;"><figcaption></figcaption></figure>
+
+<br>
 <br>
 
 ## 이중 연결 리스트 C언어로 구현하기

@@ -13,7 +13,9 @@ tags:
 *   fixed-memory 의 한계를 없앰
 *   삽입, 삭제가 빠름
 *   메모리의 비효율성 해결
-*   순회가 번거로움<figure style="text-align: left; margin: 1em 0px;"><img src="https://blog.kakaocdn.net/dna/zeyMs/btsGePKkJdZ/AAAAAAAAAAAAAAAAAAAAAKilBTlC29jFcaa2frIUSxxLXQdGqNE0rnZfo3IoL2qV/img.png?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&amp;expires=1798729199&amp;allow_ip=&amp;allow_referer=&amp;signature=AywFwnvgbTBOXYtRtgt49iDy53A%3D" alt="" style="width: 100%; max-width: 100%; height: auto;"><figcaption></figcaption></figure>
+*   순회가 번거로움
+
+<figure style="text-align: center; margin: 1em 0px;"><img src="/assets/images/posts/editor-d241d354-7ded-4c67-8b1c-3de3b3b0a34f.png" alt="image.png" style="width: 100%; max-width: 100%; height: auto;"><figcaption></figcaption></figure>
 
 <br>
 
