@@ -106,3 +106,14 @@ test("로컬 HTTP 토큰, Origin, 업로드 및 목록 API", async (t) => {
   );
   assert.equal((await fetch(base + "/api/posts", { headers })).status, 200);
 });
+
+test('공개 이미지 저장은 임시 폴더에서 복사하며 gitignore를 변경하지 않음', async t => {
+  const {root,store}=await fixture(t);
+  const ignore=await fs.readFile(path.join(root,'.gitignore'),'utf8');
+  const image=await store.upload(png);
+  assert.ok(image.url.includes('/.drafts/'));
+  const saved=await store.save(article(`![그림](${image.url})`));
+  assert.ok(!saved.body.includes('/.drafts/'));
+  assert.deepEqual(await fs.readFile(path.join(root,image.url.replace('/.drafts/','/'))),png);
+  assert.equal(await fs.readFile(path.join(root,'.gitignore'),'utf8'),ignore);
+});

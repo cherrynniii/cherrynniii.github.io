@@ -62,7 +62,7 @@ export async function createApp(root) {
   app.use("/assets", async (req, res, next) => {
     try {
       const f = await safe(root, "assets" + decodeURIComponent(req.path));
-      res.sendFile(f);
+      res.sendFile(f, { dotfiles: "allow" });
     } catch (e) {
       next(e);
     }

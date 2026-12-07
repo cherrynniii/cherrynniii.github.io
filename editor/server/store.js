@@ -58,6 +58,7 @@ export class Store {
       "editor/.local/drafts",
       "editor/.local/backups",
       "assets/images/posts",
+      "assets/images/posts/.drafts",
     ])
       await fs.mkdir(await safe(this.root, d), { recursive: true });
   }
@@ -138,8 +139,18 @@ export class Store {
         await fs.readFile(target),
       );
     }
-    await atomic(target, serialize(post));
+    const body = await this.publishImages(post.body);
+    await atomic(target, serialize({ ...post, body }));
     return this.read(file);
+  }
+  async publishImages(body) {
+    const images = [...new Set(body.match(/assets\/images\/posts\/\.drafts\/editor-[a-f0-9-]+\.(?:png|jpg|gif|webp)\b/g) || [])];
+    for (const source of images) {
+      const destination = source.replace('/.drafts/', '/');
+      await atomic(await safe(this.root, destination), await fs.readFile(await safe(this.root, source)));
+      body = body.replaceAll(source, destination);
+    }
+    return body;
   }
   async remove(post) {
     if (post.file) {
@@ -174,7 +185,7 @@ export class Store {
       ext = "webp";
     else throw Error("PNG, JPEG, GIF, WebP 이미지 파일만 지원합니다");
     const name = `editor-${randomUUID()}.${ext}`;
-    await atomic(await safe(this.root, "assets/images/posts/" + name), buffer);
-    return { url: "/assets/images/posts/" + name };
+    await atomic(await safe(this.root, "assets/images/posts/.drafts/" + name), buffer);
+    return { url: "/assets/images/posts/.drafts/" + name };
   }
 }
