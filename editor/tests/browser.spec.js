@@ -11,6 +11,49 @@ const project = path.resolve(
 let png =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
 let root, server, url;
+test("제목의 굵게 상태는 커서 이동과 단축키에 따라 표시된다", async ({ page }) => {
+  page.on("dialog", d => d.accept());
+  await page.goto(url);
+  await expect(page.locator("#status")).toContainText("준비 완료");
+  await page.locator("#mode").click();
+  await page.locator("#markdown").fill("## 보통 제목\n\n## **굵은 제목**");
+  await page.locator("#mode").click();
+  const headings = page.locator(".tiptap h2");
+  const bold = page.getByRole("button", { name: "굵게", exact: true });
+  await headings.first().click();
+  await expect(bold).toHaveAttribute("aria-pressed", "false");
+  await expect(headings.first()).toHaveCSS("font-weight", "400");
+  await expect(page.getByLabel("제목 크기")).toHaveValue("2");
+  await headings.last().click();
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+  await expect(headings.last().locator("strong")).toHaveCSS("font-weight", "700");
+  await page.keyboard.press("Control+b");
+  await expect(bold).toHaveAttribute("aria-pressed", "false");
+});
+
+test("분할 화면은 양방향 스크롤과 갱신 후 위치를 유지한다", async ({ page }) => {
+  page.on("dialog", d => d.accept());
+  await page.goto(url);
+  await expect(page.locator("#status")).toContainText("준비 완료");
+  await page.locator("#mode").click();
+  await page.locator("#markdown").fill(Array.from({ length: 100 }, (_, i) => `## 제목 ${i}\n\n본문 ${i}`).join("\n\n"));
+  await page.locator("#layout").selectOption("split");
+  const preview = page.frameLocator("#preview").locator("html");
+  const ratio = el => el.scrollTop / (el.scrollHeight - el.clientHeight);
+  await expect(preview.locator("h2")).toHaveCount(100);
+  await page.locator("#markdown").evaluate(el => { el.scrollTop = (el.scrollHeight - el.clientHeight) * .5; });
+  await expect.poll(() => preview.evaluate(ratio)).toBeCloseTo(.5, 2);
+  await preview.evaluate(el => { el.scrollTop = (el.scrollHeight - el.clientHeight) * .75; });
+  await expect.poll(() => page.locator("#markdown").evaluate(ratio)).toBeCloseTo(.75, 2);
+  await page.locator("#title").fill("위치 유지");
+  await expect.poll(() => preview.evaluate(ratio)).toBeCloseTo(.75, 2);
+  await page.locator("#mode").click();
+  await expect(page.locator(".tiptap")).toBeVisible();
+  await page.locator("#writing").evaluate(el => { el.scrollTop = (el.scrollHeight - el.clientHeight) * .4; });
+  await expect.poll(() => preview.evaluate(ratio)).toBeCloseTo(.4, 2);
+  await page.locator("#device").selectOption("mobile");
+  await expect.poll(() => preview.evaluate(ratio)).toBeCloseTo(.4, 2);
+});
 test.beforeAll(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), "editor-browser-"));
   await fs.mkdir(path.join(root, "_posts"));

@@ -257,6 +257,7 @@ function button(label, fn) {
   b.onmousedown = (e) => e.preventDefault();
   b.onclick = run(fn);
   toolbar.append(b);
+  return b;
 }
 const heading = document.createElement("select");
 heading.setAttribute("aria-label", "제목 크기");
@@ -284,7 +285,21 @@ for (const [label, cmd] of [
   ["실행 취소", "undo"],
   ["다시 실행", "redo"],
 ])
-  button(label, () => editor.chain().focus()[cmd]().run());
+  {
+    const b = button(label, () => editor.chain().focus()[cmd]().run());
+    if (cmd === "toggleBold") {
+      const syncBold = () => {
+        const active = editor.isActive("bold");
+        b.setAttribute("aria-pressed", String(active));
+        b.title = active ? "굵게 적용됨 (Ctrl+B로 해제)" : "굵게 적용 (Ctrl+B)";
+      };
+      editor.on("transaction", syncBold);
+      syncBold();
+    }
+  }
+editor.on("transaction", () => {
+  heading.value = String(editor.getAttributes("heading").level || 0);
+});
 for (const color of ["#006DD7", "#EE2323", "#F89009"])
   button("● " + color, () => editor.chain().focus().setColor(color).run());
 for (const [label, fn, initial] of [
@@ -462,7 +477,40 @@ function collect() {
     body: body(),
   };
 }
+let scrollRatio = 0;
+let previewLoading = false;
+const syncedScroll = new WeakMap();
+const writingScroller = () => mode === "markdown" ? $("#markdown") : $("#writing");
+function applyScroll(element) {
+  if (!element) return;
+  const top = scrollRatio * Math.max(0, element.scrollHeight - element.clientHeight);
+  syncedScroll.set(element, top);
+  element.scrollTop = top;
+}
+function syncScroll(source, target) {
+  if ($("#layout").value !== "split" || previewLoading) return;
+  const expected = syncedScroll.get(source);
+  syncedScroll.delete(source);
+  if (expected !== undefined && Math.abs(source.scrollTop - expected) < 2) return;
+  const range = source.scrollHeight - source.clientHeight;
+  if (range <= 0) return;
+  scrollRatio = source.scrollTop / range;
+  applyScroll(target);
+}
+for (const scroller of [$("#writing"), $("#markdown")]) {
+  scroller.addEventListener("scroll", () => {
+    if (scroller === writingScroller()) syncScroll(scroller, $("#preview").contentDocument?.scrollingElement);
+  });
+}
+$("#preview").addEventListener("load", () => {
+  previewLoading = false;
+  const doc = $("#preview").contentDocument;
+  if (!doc) return;
+  if ($("#layout").value === "split") applyScroll(doc.scrollingElement);
+  doc.addEventListener("scroll", () => syncScroll(doc.scrollingElement, writingScroller()));
+});
 function preview() {
+  previewLoading = true;
   const p = collect();
   const html = md.render(localImages(p.body, session?.config.baseurl));
   $("#preview").srcdoc =
@@ -475,6 +523,7 @@ function setMode(next) {
   toolbar.hidden = mode === "markdown";
   $("#mode").textContent =
     mode === "markdown" ? "시각 편집 모드" : "Markdown 모드";
+  if ($("#layout").value === "split") requestAnimationFrame(() => applyScroll(writingScroller()));
 }
 function open(p = {}) {
   if (
@@ -486,6 +535,9 @@ function open(p = {}) {
     return;
   loading = true;
   documentId++;
+  scrollRatio = 0;
+  $("#writing").scrollTop = 0;
+  $("#markdown").scrollTop = 0;
   post = { ...p, id: p.id || crypto.randomUUID() };
   const m = p.meta || {};
   $("#title").value = m.title || "";
@@ -612,10 +664,13 @@ $("#search").oninput = renderList;
 $("#new").onclick = () => open();
 $("#layout").onchange = (e) => {
   $("#workspace").dataset.layout = e.target.value;
+  if (e.target.value === "split") applyScroll(writingScroller());
   preview();
 };
-$("#device").onchange = (e) =>
-  ($("#preview").style.width = e.target.value === "mobile" ? "390px" : "100%");
+$("#device").onchange = (e) => {
+  $("#preview").style.width = e.target.value === "mobile" ? "390px" : "100%";
+  if ($("#layout").value === "split") requestAnimationFrame(() => applyScroll($("#preview").contentDocument?.scrollingElement));
+};
 async function draft() {
   const v = version;
   const result = await api("draft", collect());
